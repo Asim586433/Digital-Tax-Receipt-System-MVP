@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Tax Receipt System MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a2530);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background-color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 1.5rem 1rem;
+            border-right: 1px solid #e0e0e0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+        
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #555;
+            text-decoration: none;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--light);
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            width: 24px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .dashboard-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            display: none;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section-title {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-left: 5px solid var(--secondary);
+        }
+        
+        .stat-card.receipts {
+            border-left-color: var(--success);
+        }
+        
+        .stat-card.offline {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.verified {
+            border-left-color: var(--secondary);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: var(--light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status.verified {
+            background-color: #d5f4e6;
+            color: var(--success);
+        }
+        
+        .status.pending {
+            background-color: #fef9e7;
+            color: var(--warning);
+        }
+        
+        .status.offline {
+            background-color: #f4f6f6;
+            color: #7f8c8d;
+        }
+        
+        .receipt-preview {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px dashed #ddd;
+            text-align: center;
+        }
+        
+        .receipt-id {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+        
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: #e8f4fc;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+        
+        .sync-status.offline {
+            background-color: #fef5e7;
+        }
+        
+        .sync-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--success);
+        }
+        
+        .sync-indicator.offline {
+            background-color: var(--warning);
+        }
+        
+        .mobile-simulator {
+            width: 320px;
+            background-color: #222;
+            border-radius: 25px;
+            padding: 20px 15px;
+            margin: 2rem auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .mobile-screen {
+            background-color: #f5f5f5;
+            height: 500px;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .mobile-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            margin: -20px -20px 20px -20px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid;
+        }
+        
+        .alert-success {
+            background-color: #d5f4e6;
+            border-left-color: var(--success);
+            color: #155724;
+        }
+        
+        .alert-info {
+            background-color: #e8f4fc;
+            border-left-color: var(--secondary);
+            color: #0c5460;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">DTR</div>
+            <h1>Digital Tax Receipt System</h1>
+        </div>
+        <p>East African Regional State Tax Office - MVP</p>
+    </header>
+    
+    <div class="container">
+        <nav class="sidebar">
+            <h3>System Dashboard</h3>
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <div class="nav-icon">📊</div>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="collector">
+                <div class="nav-icon">📱</div>
+                <span>Collector App</span>
+            </a>
+            <a href="#" class="nav-item" data-section="create-receipt">
+                <div class="nav-icon">🧾</div>
+                <span>Create Receipt</span>
+            </a>
+            <a href="#" class="nav-item" data-section="verify-receipt">
+                <div class="nav-icon">🔍</div>
+                <span>Verify Receipt</span>
+            </a>
+            <a href="#" class="nav-item" data-section="admin">
+                <div class="nav-icon">⚙️</div>
+                <span>Admin Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="sync">
+                <div class="nav-icon">🔄</div>
+                <span>Sync Status</span>
+            </a>
+            
+            <div style="margin-top: 30px;">
+                <h3>System Status</h3>
+                <div class="sync-status" id="globalSyncStatus">
+                    <div class="sync-indicator"></div>
+                    <span>Online - All systems operational</span>
+                </div>
+            </div>
+        </nav>
+        
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="dashboard-section active">
+                <div class="section-header">
+                    <h2 class="section-title">System Overview</h2>
+                    <div>Last updated: <span id="currentTime">Loading...</span></div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card receipts">
+                        <div class="stat-label">Total Receipts Issued</div>
+                        <div class="stat-value" id="totalReceipts">1,247</div>
+                        <div class="stat-label">+24 this week</div>
+                    </div>
+                    
+                    <div class="stat-card offline">
+                        <div class="stat-label">Offline Collections</div>
+                        <div class="stat-value" id="offlineReceipts">18</div>
+                        <div class="stat-label">Pending sync</div>
+                    </div>
+                    
+                    <div class="stat-card verified">
+                        <div class="stat-label">Verified Receipts</div>
+                        <div class="stat-value" id="verifiedReceipts">1,203</div>
+                        <div class="stat-label">96.5% verification rate</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Active Collectors</div>
+                        <div class="stat-value" id="activeCollectors">12</div>
+                        <div class="stat-label">3 offline now</div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>System Status:</strong> All components operational. Backend API is running. SMS gateway is active. 
+                    Last sync completed at 14:30 today. <a href="#" id="viewSyncDetails">View details</a>
+                </div>
+                
+                <div class="section-header" style="margin-top: 2rem;">
+                    <h3 class="section-title">Recent Activity</h3>
+                    <button class="btn btn-primary" id="refreshData">Refresh Data</button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Receipt ID</th>
+                                <th>Taxpayer</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivity">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Collector App Simulator -->
+            <section id="collector" class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Android Collector App Simulator</h2>
+                    <div class="sync-status offline" id="collectorSyncStatus">
+                        <div class="sync-indicator offline"></div>
+                        <span>Offline Mode - Local Storage Active</span>
+                    </div>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem;">This simulates the Android collector application for field tax collection with offline capability.</p>
+                
+                <div class="mobile-simulator">
+                    <div class="mobile-screen">
+                        <div class="mobile-header">
+                            <h3>Tax Collector</h3>
+                            <p style="font-size: 0.9rem; opacity: 0.9;">Offline Mode</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Taxpayer Name</label>
+                            <input type="text" id="mobileTaxpayer" class="form-control" placeholder="Enter taxpayer name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Taxpayer ID</label>
+                            <input type="text" id="mobileTaxpayerId" class="form-control" placeholder="Enter taxpayer ID">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Tax Type</label>
+                            <select id="mobileTaxType" class="form-control">
+                                <option value="business">Business Tax</option>
+                                <option value="property">Property Tax</option>
+                                <option value="income">Income Tax</option>
+                                <option value="sales">Sales Tax</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Amount (USD)</label>
+                            <input type="number" id="mobileAmount" class="form-control" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <select id="mobilePaymentMethod" class="form-control">
+                                <option value="cash">Cash</option>
+                                <option value="mobile_money">Mobile Money</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn-success btn-block" id="mobileCreateReceipt" style="margin-top: 20px;">
+                            Create Receipt (Offline)
+                        </button>
+                        
+                        <div class="sync-status offline" style="margin-top: 20px;">
+                            <div class="sync-indicator offline"></div>
+                            <span>3 receipts pending sync</span>
+                            <button class="btn btn-warning" id="mobileSyncNow" style="margin-left: auto; padding: 5px 10px; font-size: 0.9rem;">
+                                Sync Now
+                            </button>
+                        </div>
+                        
+                        <div id="mobileReceiptPreview" style="display: none; margin-top: 20px; padding: 15px; background-color: white; border-radius: 8px; border: 1px solid #ddd;">
+                            <h4>Receipt Created (Local)</h4>
+                            <p id="mobileReceiptDetails"></p>
+                            <p><small>Will sync when connection is restored</small></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info" style="margin-top: 2rem;">
+                    <strong>Offline Functionality:</strong> The collector app stores receipts locally when offline and syncs automatically when connectivity is restored. 
+                    Batch synchronization minimizes data usage.
+                </div>
+            </section>
+            
+            <!-- Create Receipt Section -->
+            <section id="create-receipt" class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Create Digital Tax Receipt</h2>
+                    <button class="btn btn-primary" id="sendTestSMS">Send Test SMS</button>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Taxpayer Full Name</label>
+                    <input type="text" id="taxpayerName" class="form-control" placeholder="Enter taxpayer's full name">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Taxpayer ID Number</label>
+                    <input type="text" id="taxpayerId" class="form-control" placeholder="Enter taxpayer ID">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tax Type</label>
+                    <select id="taxType" class="form-control">
+                        <option value="">Select tax type</option>
+                        <option value="business">Business Tax</option>
+                        <option value="property">Property Tax</option>
+                        <option value="income">Income Tax</option>
+                        <option value="sales">Sales Tax</option>
+                        <option value="vat">Value Added Tax (VAT)</option>
+                        <option value="other">Other Tax</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Amount (USD)</label>
+                    <input type="number" id="taxAmount" class="form-control" placeholder="0.00" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Payment Method</label>
+                    <select id="paymentMethod" class="form-control">
+                        <option value="cash">Cash</option>
+                        <option value="mobile_money">Mobile Money</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="debit_card">Debit Card</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Collector ID</label>
+                    <input type="text" id="collectorId" class="form-control" placeholder="Enter collector ID" value="COL-2023-001">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Mobile Number for SMS</label>
+                    <input type="tel" id="mobileNumber" class="form-control" placeholder="+255 XXX XXX XXX">
+                </div>
+                
+                <button class="btn btn-success btn-block" id="generateReceipt">
+                    Generate Digital Receipt & Send SMS
+                </button>
+                
+                <div id="receiptOutput" class="receipt-preview" style="display: none;">
+                    <h3>Digital Tax Receipt Generated</h3>
+                    <div class="receipt-id" id="generatedReceiptId">Loading...</div>
+                    
+                    <div class="qr-code" id="qrCodeDisplay">
+                        QR Code<br>Would Display Here
+                    </div>
+                    
+                    <p>Receipt details have been saved to the database.</p>
+                    <p><strong>SMS Status:</strong> <span id="smsStatus">Not sent yet</span></p>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" id="viewReceiptDetails">View Receipt Details</button>
+                        <button class="btn btn-warning" id="printReceipt">Print Receipt</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Verify Receipt Section -->
+            <section id="verify-receipt" class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Verify Tax Receipt</h2>
+                    <div>Public Verification Page</div>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem;">Enter a receipt ID or scan the QR code to verify the authenticity of a tax receipt.</p>
+                
+                <div class="form-group">
+                    <label class="form-label">Receipt ID</label>
+                    <input type="text" id="verifyReceiptId" class="form-control" placeholder="Enter receipt ID (e.g. TAX-2023-001)">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Or scan QR code</label>
+                    <div class="qr-code" style="cursor: pointer;" id="simulateScan">
+                        Click to simulate QR scan
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-block" id="verifyReceiptBtn">
+                    Verify Receipt
+                </button>
+                
+                <div id="verificationResult" style="display: none; margin-top: 2rem;">
+                    <div class="alert alert-success">
+                        <h4>✅ Receipt Verified Successfully</h4>
+                    </div>
+                    
+                    <div style="background-color: white; padding: 1.5rem; border-radius: 8px; margin-top: 1rem;">
+                        <h4>Receipt Details</h4>
+                        <table>
+                            <tr>
+                                <td><strong>Receipt ID:</strong></td>
+                                <td id="verifiedReceiptId">TAX-2023-001</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Taxpayer Name:</strong></td>
+                                <td id="verifiedTaxpayerName">John Doe</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Taxpayer ID:</strong></td>
+                                <td id="verifiedTaxpayerId">TP-001-2023</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tax Type:</strong></td>
+                                <td id="verifiedTaxType">Business Tax</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount Paid:</strong></td>
+                                <td id="verifiedAmount">$150.00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Date:</strong></td>
+                                <td id="verifiedDate">2023-10-15 14:30:22</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Method:</strong></td>
+                                <td id="verifiedMethod">Mobile Money</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Collector ID:</strong></td>
+                                <td id="verifiedCollector">COL-2023-001</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Verification Status:</strong></td>
+                                <td><span class="status verified">Verified</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="alert alert-info" style="margin-top: 1.5rem;">
+                        <strong>Note:</strong> This is a public verification page. No sensitive taxpayer information is displayed.
+                    </div>
+                </div>
+                
+                <div id="verificationFailed" style="display: none; margin-top: 2rem;">
+                    <div class="alert" style="background-color: #fde8e8; border-left-color: var(--danger); color: #721c24;">
+                        <h4>❌ Receipt Not Found</h4>
+                        <p>The receipt ID you entered could not be verified. Please check the ID and try again.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Admin Dashboard Section -->
+            <section id="admin" class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Admin Dashboard</h2>
+                    <div>
+                        <button class="btn btn-primary" id="exportCSV">Export CSV</button>
+                        <button class="btn btn-warning" id="auditLogs">View Audit Logs</button>
+                    </div>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem;">Administrative interface for reconciliation, reporting, and system management.</p>
+                
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label class="form-label">Search Receipts</label>
+                        <input type="text" id="adminSearch" class="form-control" placeholder="Search by receipt ID, taxpayer name, or ID">
+                    </div>
+                    <div>
+                        <label class="form-label">Date From</label>
+                        <input type="date" id="dateFrom" class="form-control" value="2023-10-01">
+                    </div>
+                    <div>
+                        <label class="form-label">Date To</label>
+                        <input type="date" id="dateTo" class="form-control" value="2023-10-31">
+                    </div>
+                    <div style="align-self: flex-end;">
+                        <button class="btn btn-primary" id="adminSearchBtn">Search</button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Receipt ID</th>
+                                <th>Taxpayer</th>
+                                <th>Taxpayer ID</th>
+                                <th>Tax Type</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>SMS Sent</th>
+                                <th>Verifications</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTable">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1.5rem; background-color: #f8f9fa; border-radius: 8px;">
+                    <h4>System Management</h4>
+                    <div style="display: flex; gap: 15px; margin-top: 15px;">
+                        <button class="btn btn-primary" id="forceSync">Force Sync All Devices</button>
+                        <button class="btn btn-warning" id="viewReports">Generate Reports</button>
+                        <button class="btn" id="systemSettings" style="background-color: #6c757d; color: white;">System Settings</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sync Status Section -->
+            <section id="sync" class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">Synchronization Status</h2>
+                    <button class="btn btn-primary" id="checkSync">Check Sync Status</button>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem;">Monitor synchronization between collector devices and the central server.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Devices Online</div>
+                        <div class="stat-value" id="devicesOnline">9</div>
+                        <div class="stat-label">of 12 total</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Sync</div>
+                        <div class="stat-value" id="pendingSync">24</div>
+                        <div class="stat-label">receipts</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Last Successful Sync</div>
+                        <div class="stat-value" style="font-size: 1.5rem;" id="lastSync">14:30 Today</div>
+                        <div class="stat-label">Automatic every 15 min</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Data Usage</div>
+                        <div class="stat-value" id="dataUsage">1.2 GB</div>
+                        <div class="stat-label">this month</div>
+                    </div>
+                </div>
+                
+                <div class="section-header" style="margin-top: 2rem;">
+                    <h3 class="section-title">Device Sync Status</h3>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Device ID</th>
+                                <th>Collector Name</th>
+                                <th>Last Sync</th>
+                                <th>Pending Receipts</th>
+                                <th>Status</th>
+                                <th>Battery</th>
+                            </tr>
+                        </thead>
+                        <tbody id="syncStatusTable">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info" style="margin-top: 2rem;">
+                    <strong>Synchronization Process:</strong> Collector devices sync automatically when online. 
+                    Offline receipts are stored locally and transmitted in batches when connectivity is restored. 
+                    All sync operations are encrypted and logged for audit purposes.
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div class="footer">
+        <p>Digital Tax Receipt System MVP • East African Regional State Tax Office • Secure HTTPS Connection • v1.0.0</p>
+        <p style="margin-top: 10px; font-size: 0.8rem;">This is a functional prototype. Full implementation includes backend API, Android app, SMS integration, and secure deployment.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update current time
+            function updateTime() {
+                const now = new Date();
+                const options = { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                };
+                document.getElementById('currentTime').textContent = now.toLocaleDateString('en-US', options);
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Navigation between sections
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.dashboard-section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all nav items and sections
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    // Add active class to clicked nav item
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const sectionId = this.getAttribute('data-section');
+                    document.getElementById(sectionId).classList.add('active');
+                    
+                    // If switching to admin section, populate the table
+                    if (sectionId === 'admin') {
+                        populateAdminTable();
+                    }
+                    
+                    // If switching to sync section, populate sync table
+                    if (sectionId === 'sync') {
+                        populateSyncTable();
+                    }
+                });
+            });
+            
+            // Sample data for the system
+            const sampleReceipts = [
+                { id: 'TAX-2023-1001', taxpayer: 'John Doe', taxpayerId: 'TP-001-2023', type: 'Business Tax', amount: '$150.00', date: '2023-10-15 14:30', status: 'verified', verifications: 1 },
+                { id: 'TAX-2023-1002', taxpayer: 'Jane Smith', taxpayerId: 'TP-002-2023', type: 'Property Tax', amount: '$275.50', date: '2023-10-15 11:22', status: 'verified', verifications: 2 },
+                { id: 'TAX-2023-1003', taxpayer: 'Mwangi Enterprises', taxpayerId: 'TP-003-2023', type: 'VAT', amount: '$420.75', date: '2023-10-14 16:45', status: 'verified', verifications: 1 },
+                { id: 'TAX-2023-1004', taxpayer: 'Sarah Johnson', taxpayerId: 'TP-004-2023', type: 'Income Tax', amount: '$189.00', date: '2023-10-14 09:15', status: 'verified', verifications: 0 },
+                { id: 'TAX-2023-1005', taxpayer: 'City Market Ltd', taxpayerId: 'TP-005-2023', type: 'Sales Tax', amount: '$325.25', date: '2023-10-13 13:20', status: 'pending', verifications: 0 },
+                { id: 'TAX-2023-1006', taxpayer: 'Robert Kimani', taxpayerId: 'TP-006-2023', type: 'Business Tax', amount: '$95.00', date: '2023-10-13 10:05', status: 'offline', verifications: 0 },
+                { id: 'TAX-2023-1007', taxpayer: 'Grace Omondi', taxpayerId: 'TP-007-2023', type: 'Property Tax', amount: '$210.00', date: '2023-10-12 15:40', status: 'verified', verifications: 1 },
+                { id: 'TAX-2023-1008', taxpayer: 'Tech Solutions Inc', taxpayerId: 'TP-008-2023', type: 'Business Tax', amount: '$550.00', date: '2023-10-12 12:10', status: 'verified', verifications: 3 }
+            ];
+            
+            const syncDevices = [
+                { deviceId: 'DEV-001', collector: 'John M.', lastSync: '2023-10-15 14:30', pending: 0, status: 'online', battery: '85%' },
+                { deviceId: 'DEV-002', collector: 'Sarah K.', lastSync: '2023-10-15 14:28', pending: 0, status: 'online', battery: '72%' },
+                { deviceId: 'DEV-003', collector: 'Michael A.', lastSync: '2023-10-15 14:15', pending: 0, status: 'online', battery: '90%' },
+                { deviceId: 'DEV-004', collector: 'Grace L.', lastSync: '2023-10-15 13:45', pending: 3, status: 'offline', battery: '45%' },
+                { deviceId: 'DEV-005', collector: 'David W.', lastSync: '2023-10-15 14:25', pending: 0, status: 'online', battery: '60%' },
+                { deviceId: 'DEV-006', collector: 'Lucy N.', lastSync: '2023-10-15 14:29', pending: 0, status: 'online', battery: '80%' },
+                { deviceId: 'DEV-007', collector: 'Peter O.', lastSync: '2023-10-15 12:10', pending: 5, status: 'offline', battery: '30%' },
+                { deviceId: 'DEV-008', collector: 'Elizabeth T.', lastSync: '2023-10-15 14:30', pending: 0, status: 'online', battery: '95%' }
+            ];
+            
+            // Populate recent activity table
+            function populateRecentActivity() {
+                const tableBody = document.getElementById('recentActivity');
+                tableBody.innerHTML = '';
+                
+                sampleReceipts.slice(0, 5).forEach(receipt => {
+                    const row = document.createElement('tr');
+                    
+                    let statusClass = '';
+                    let statusText = '';
+                    
+                    if (receipt.status === 'verified') {
+                        statusClass = 'verified';
+                        statusText = 'Verified';
+                    } else if (receipt.status === 'pending') {
+                        statusClass = 'pending';
+                        statusText = 'Pending';
+                    } else {
+                        statusClass = 'offline';
+                        statusText = 'Offline';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${receipt.id}</td>
+                        <td>${receipt.taxpayer}</td>
+                        <td>${receipt.amount}</td>
+                        <td>${receipt.date}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>${receipt.verifications} time${receipt.verifications !== 1 ? 's' : ''}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Populate admin table
+            function populateAdminTable() {
+                const tableBody = document.getElementById('adminTable');
+                tableBody.innerHTML = '';
+                
+                sampleReceipts.forEach(receipt => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${receipt.id}</td>
+                        <td>${receipt.taxpayer}</td>
+                        <td>${receipt.taxpayerId}</td>
+                        <td>${receipt.type}</td>
+                        <td>${receipt.amount}</td>
+                        <td>${receipt.date}</td>
+                        <td>${receipt.status === 'offline' ? 'Pending' : 'Yes'}</td>
+                        <td>${receipt.verifications}</td>
+                        <td>
+                            <button class="btn" style="padding: 5px 10px; font-size: 0.9rem;" onclick="viewReceipt('${receipt.id}')">View</button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Populate sync status table
+            function populateSyncTable() {
+                const tableBody = document.getElementById('syncStatusTable');
+                tableBody.innerHTML = '';
+                
+                syncDevices.forEach(device => {
+                    const row = document.createElement('tr');
+                    
+                    let statusClass = device.status === 'online' ? 'verified' : 'pending';
+                    let statusText = device.status === 'online' ? 'Online' : 'Offline';
+                    
+                    row.innerHTML = `
+                        <td>${device.deviceId}</td>
+                        <td>${device.collector}</td>
+                        <td>${device.lastSync}</td>
+                        <td>${device.pending}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>${device.battery}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Initialize tables
+            populateRecentActivity();
+            
+            // Generate receipt functionality
+            document.getElementById('generateReceipt').addEventListener('click', function() {
+                const taxpayerName = document.getElementById('taxpayerName').value;
+                const taxpayerId = document.getElementById('taxpayerId').value;
+                const taxType = document.getElementById('taxType').value;
+                const taxAmount = document.getElementById('taxAmount').value;
+                const paymentMethod = document.getElementById('paymentMethod').value;
+                const collectorId = document.getElementById('collectorId').value;
+                const mobileNumber = document.getElementById('mobileNumber').value;
+                
+                if (!taxpayerName || !taxpayerId || !taxType || !taxAmount) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+                
+                // Generate a receipt ID
+                const receiptId = 'TAX-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+                
+                // Update the receipt preview
+                document.getElementById('generatedReceiptId').textContent = receiptId;
+                document.getElementById('smsStatus').textContent = `SMS will be sent to ${mobileNumber || 'N/A'}`;
+                
+                // Show the receipt output
+                document.getElementById('receiptOutput').style.display = 'block';
+                
+                // Add to sample receipts for demonstration
+                const newReceipt = {
+                    id: receiptId,
+                    taxpayer: taxpayerName,
+                    taxpayerId: taxpayerId,
+                    type: document.getElementById('taxType').options[document.getElementById('taxType').selectedIndex].text,
+                    amount: '$' + parseFloat(taxAmount).toFixed(2),
+                    date: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                    status: 'verified',
+                    verifications: 0
+                };
+                
+                sampleReceipts.unshift(newReceipt);
+                
+                // Update stats
+                document.getElementById('totalReceipts').textContent = parseInt(document.getElementById('totalReceipts').textContent) + 1;
+                document.getElementById('verifiedReceipts').textContent = parseInt(document.getElementById('verifiedReceipts').textContent) + 1;
+                
+                // Update recent activity
+                populateRecentActivity();
+                
+                // Show success message
+                alert(`Receipt ${receiptId} created successfully! ${mobileNumber ? 'SMS sent to taxpayer.' : ''}`);
+                
+                // Scroll to receipt preview
+                document.getElementById('receiptOutput').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Verify receipt functionality
+            document.getElementById('verifyReceiptBtn').addEventListener('click', function() {
+                const receiptId = document.getElementById('verifyReceiptId').value;
+                
+                if (!receiptId) {
+                    alert('Please enter a receipt ID');
+                    return;
+                }
+                
+                // Find receipt in sample data
+                const receipt = sampleReceipts.find(r => r.id === receiptId);
+                
+                if (receipt) {
+                    // Update verification result
+                    document.getElementById('verifiedReceiptId').textContent = receipt.id;
+                    document.getElementById('verifiedTaxpayerName').textContent = receipt.taxpayer;
+                    document.getElementById('verifiedTaxpayerId').textContent = receipt.taxpayerId;
+                    document.getElementById('verifiedTaxType').textContent = receipt.type;
+                    document.getElementById('verifiedAmount').textContent = receipt.amount;
+                    document.getElementById('verifiedDate').textContent = receipt.date;
+                    document.getElementById('verifiedMethod').textContent = 'Mobile Money'; // Default for demo
+                    document.getElementById('verifiedCollector').textContent = 'COL-2023-001'; // Default for demo
+                    
+                    // Show verification result
+                    document.getElementById('verificationResult').style.display = 'block';
+                    document.getElementById('verificationFailed').style.display = 'none';
+                    
+                    // Increment verification count for this receipt
+                    receipt.verifications += 1;
+                    
+                    // Update stats
+                    document.getElementById('verifiedReceipts').textContent = parseInt(document.getElementById('verifiedReceipts').textContent) + 1;
+                } else {
+                    // Show failure message
+                    document.getElementById('verificationResult').style.display = 'none';
+                    document.getElementById('verificationFailed').style.display = 'block';
+                }
+            });
+            
+            // Simulate QR code scan
+            document.getElementById('simulateScan').addEventListener('click', function() {
+                // Simulate scanning a random receipt
+                const randomReceipt = sampleReceipts[Math.floor(Math.random() * sampleReceipts.length)];
+                document.getElementById('verifyReceiptId').value = randomReceipt.id;
+                
+                // Show message
+                alert(`Simulated QR scan for receipt: ${randomReceipt.id}`);
+            });
+            
+            // Mobile collector app functionality
+            document.getElementById('mobileCreateReceipt').addEventListener('click', function() {
+                const taxpayer = document.getElementById('mobileTaxpayer').value;
+                const taxpayerId = document.getElementById('mobileTaxpayerId').value;
+                const taxType = document.getElementById('mobileTaxType').value;
+                const amount = document.getElementById('mobileAmount').value;
+                const paymentMethod = document.getElementById('mobilePaymentMethod').value;
+                
+                if (!taxpayer || !taxpayerId || !amount) {
+                    alert('Please fill in all required fields in the mobile simulator');
+                    return;
+                }
+                
+                // Generate a temporary receipt ID (will be finalized after sync)
+                const tempId = 'TEMP-' + Date.now();
+                
+                // Show receipt preview
+                document.getElementById('mobileReceiptDetails').textContent = 
+                    `Receipt ${tempId} created for ${taxpayer} (${taxpayerId}) - Amount: $${amount}`;
+                document.getElementById('mobileReceiptPreview').style.display = 'block';
+                
+                // Update offline receipts count
+                const offlineCount = parseInt(document.getElementById('offlineReceipts').textContent) + 1;
+                document.getElementById('offlineReceipts').textContent = offlineCount;
+                
+                // Update pending sync count in mobile simulator
+                const syncElement = document.querySelector('#collectorSyncStatus span');
+                syncElement.textContent = `${offlineCount} receipts pending sync`;
+                
+                // Show success message
+                alert(`Receipt saved locally. Will sync when connection is restored.`);
+                
+                // Clear form
+                document.getElementById('mobileTaxpayer').value = '';
+                document.getElementById('mobileTaxpayerId').value = '';
+                document.getElementById('mobileAmount').value = '';
+            });
+            
+            // Mobile sync now button
+            document.getElementById('mobileSyncNow').addEventListener('click', function() {
+                const offlineCount = parseInt(document.getElementById('offlineReceipts').textContent);
+                
+                if (offlineCount === 0) {
+                    alert('No receipts pending sync');
+                    return;
+                }
+                
+                // Simulate sync process
+                document.getElementById('collectorSyncStatus').classList.remove('offline');
+                document.querySelector('#collectorSyncStatus .sync-indicator').classList.remove('offline');
+                document.querySelector('#collectorSyncStatus span').textContent = 'Syncing...';
+                
+                // After 2 seconds, show sync complete
+                setTimeout(() => {
+                    document.querySelector('#collectorSyncStatus span').textContent = 'Online - Sync complete';
+                    
+                    // Update stats
+                    document.getElementById('offlineReceipts').textContent = 0;
+                    document.getElementById('totalReceipts').textContent = parseInt(document.getElementById('totalReceipts').textContent) + offlineCount;
+                    
+                    // Hide mobile receipt preview
+                    document.getElementById('mobileReceiptPreview').style.display = 'none';
+                    
+                    // Show success message
+                    alert(`Successfully synced ${offlineCount} receipts to server.`);
+                    
+                    // After 3 seconds, revert to offline mode (for demo purposes)
+                    setTimeout(() => {
+                        document.getElementById('collectorSyncStatus').classList.add('offline');
+                        document.querySelector('#collectorSyncStatus .sync-indicator').classList.add('offline');
+                        document.querySelector('#collectorSyncStatus span').textContent = 'Offline Mode - Local Storage Active';
+                    }, 3000);
+                }, 2000);
+            });
+            
+            // Export CSV functionality
+            document.getElementById('exportCSV').addEventListener('click', function() {
+                alert('CSV export functionality would generate a file with all receipt data for reconciliation.');
+            });
+            
+            // Force sync all devices
+            document.getElementById('forceSync').addEventListener('click', function() {
+                alert('Sync command sent to all collector devices. Devices will sync when they come online.');
+            });
+            
+            // Check sync status
+            document.getElementById('checkSync').addEventListener('click', function() {
+                alert('Sync status checked. All systems operational.');
+            });
+            
+            // Send test SMS
+            document.getElementById('sendTestSMS').addEventListener('click', function() {
+                const mobileNumber = document.getElementById('mobileNumber').value;
+                
+                if (!mobileNumber) {
+                    alert('Please enter a mobile number first');
+                    return;
+                }
+                
+                alert(`Test SMS would be sent to ${mobileNumber} with a sample receipt.`);
+            });
+            
+            // Refresh data button
+            document.getElementById('refreshData').addEventListener('click', function() {
+                // Simulate data refresh
+                populateRecentActivity();
+                populateAdminTable();
+                populateSyncTable();
+                
+                // Show notification
+                alert('Data refreshed successfully');
+            });
+            
+            // View sync details
+            document.getElementById('viewSyncDetails').addEventListener('click', function(e) {
+                e.preventDefault();
+                // Navigate to sync section
+                navItems.forEach(nav => nav.classList.remove('active'));
+                sections.forEach(section => section.classList.remove('active'));
+                
+                document.querySelector('[data-section="sync"]').classList.add('active');
+                document.getElementById('sync').classList.add('active');
+                
+                populateSyncTable();
+            });
+            
+            // Admin search functionality
+            document.getElementById('adminSearchBtn').addEventListener('click', function() {
+                const searchTerm = document.getElementById('adminSearch').value.toLowerCase();
+                const dateFrom = document.getElementById('dateFrom').value;
+                const dateTo = document.getElementById('dateTo').value;
+                
+                if (!searchTerm && !dateFrom && !dateTo) {
+                    populateAdminTable();
+                    return;
+                }
+                
+                // Filter receipts based on search term and dates
+                const filteredReceipts = sampleReceipts.filter(receipt => {
+                    const matchesSearch = !searchTerm || 
+                        receipt.id.toLowerCase().includes(searchTerm) ||
+                        receipt.taxpayer.toLowerCase().includes(searchTerm) ||
+                        receipt.taxpayerId.toLowerCase().includes(searchTerm);
+                    
+                    // Simple date filtering for demo
+                    const matchesDate = true; // In real implementation, would compare dates
+                    
+                    return matchesSearch && matchesDate;
+                });
+                
+                // Update table with filtered results
+                const tableBody = document.getElementById('adminTable');
+                tableBody.innerHTML = '';
+                
+                filteredReceipts.forEach(receipt => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${receipt.id}</td>
+                        <td>${receipt.taxpayer}</td>
+                        <td>${receipt.taxpayerId}</td>
+                        <td>${receipt.type}</td>
+                        <td>${receipt.amount}</td>
+                        <td>${receipt.date}</td>
+                        <td>${receipt.status === 'offline' ? 'Pending' : 'Yes'}</td>
+                        <td>${receipt.verifications}</td>
+                        <td>
+                            <button class="btn" style="padding: 5px 10px; font-size: 0.9rem;" onclick="viewReceipt('${receipt.id}')">View</button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                alert(`Found ${filteredReceipts.length} receipts matching your criteria.`);
+            });
+            
+            // Global function to view receipt details
+            window.viewReceipt = function(receiptId) {
+                alert(`Viewing details for receipt: ${receiptId}\n\nIn the full system, this would open a detailed view with all receipt information.`);
+            };
+        });
+    </script>
+</body>
+</html>
